@@ -1,0 +1,20 @@
+name: "Wiz IaC Scan"
+on: [push, pull_request]
+jobs:
+  wiz-cli-iac-scan:
+    name: "Wiz CLI IaC Scan"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v3
+
+      - name: Download Wiz CLI
+        run: curl -o wizcli https://downloads.wiz.io/v1/wizcli/latest/wizcli-linux-amd64 && chmod +x wizcli
+
+      - name: Run Wiz CLI IaC Scan
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: |
+          ./wizcli auth --id "$WIZ_CLIENT_ID" --secret "$WIZ_CLIENT_SECRET"
+          ./wizcli scan dir . --policies "[Duplicated] Default IaC policy,[Duplicated] Default host configuration policy,[Duplicated] Default SAST policy (Wiz CI/CD scan)"
